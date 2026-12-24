@@ -9,8 +9,8 @@ for ui in gtk qt; do
     set -- /src/out/orbit-link-"$ui"-*-x86_64.pkg.tar.zst
     test "$#" -eq 1
     pacman -Qip "$1"
-    # Accept the prompt to replace the previous UI in this disposable container.
-    yes | LC_ALL=C pacman -U "$1"
+    if [ "$ui" = qt ]; then pacman -R --noconfirm orbit-link-gtk; fi
+    pacman -U --noconfirm "$1"
     pacman -Q "orbit-link-$ui" kdeconnect
     if [ "$ui" = qt ] && pacman -Q orbit-link-gtk 2>/dev/null; then exit 1; fi
     sh /src/packaging/ci-check.sh "$ui"
