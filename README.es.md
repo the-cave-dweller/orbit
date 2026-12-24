@@ -4,7 +4,7 @@
 
 [![Linux packages](https://github.com/the-cave-dweller/orbit/actions/workflows/packages.yml/badge.svg?branch=main)](https://github.com/the-cave-dweller/orbit/actions/workflows/packages.yml)
 
-[English](README.md) · **Español**
+[English](README.md) · **Español** · **[Descargar la última versión](https://github.com/the-cave-dweller/orbit/releases/latest)**
 
 **Orbit es un cliente de KDE Connect para teléfonos y escritorios Linux.** Convierte tu teléfono en un mando para el equipo de la sala o usa tu computadora para enviar archivos, escribir en otro dispositivo y controlar la reproducción.
 
@@ -74,16 +74,16 @@ En modo de prueba Orbit simula tres equipos sin usar la red.
 
 ## Instalación opcional
 
-Abre la última ejecución correcta de [GitHub Actions](https://github.com/the-cave-dweller/orbit/actions/workflows/packages.yml) y descarga el archivo de tu sistema en **Artifacts**. Descomprime el ZIP y ejecuta `sha256sum -c SHA256SUMS` en esa carpeta. Elige **un** paquete. `orbit-link-qt` usa Qt Quick y `orbit-link-gtk` usa GTK 4 con libadwaita. Ambos instalan el comando `orbit-link` y la misma entrada en el menú.
+Descarga desde [GitHub Releases](https://github.com/the-cave-dweller/orbit/releases/latest) el paquete de tu sistema y arquitectura. En un FuriPhone con Phosh elige **Debian arm64 con libadwaita**. Si descargas también `SHA256SUMS`, comprueba los archivos con `sha256sum -c --ignore-missing SHA256SUMS`. Elige **un** paquete. `orbit-link-qt` usa Qt Quick y `orbit-link-gtk` usa GTK 4 con libadwaita. Ambos instalan el comando `orbit-link` y la misma entrada en el menú.
 
-| Sistema | Arquitecturas | Instalar Qt desde la carpeta descomprimida |
+| Sistema | Arquitecturas | Instalar Qt desde la carpeta de descarga |
 | --- | --- | --- |
 | Debian 13 | amd64, arm64 | `sudo apt install ./orbit-link-qt_*.deb` |
 | Fedora 45 | x86_64, aarch64 | `sudo dnf install --allowerasing ./orbit-link-qt-*.rpm` |
 | Arch Linux / CachyOS | x86_64 | `sudo pacman -U ./orbit-link-qt-*.pkg.tar.zst` |
 | Alpine 3.25 / postmarketOS | x86_64, aarch64 | `apk` ↓ |
 
-Para libadwaita, cambia `-qt` por `-gtk`. Si usas postmarketOS, comprueba que su base sea compatible con Alpine 3.25. Los archivos APK de esta tabla son paquetes de Alpine Linux. Cada compilación incluye su clave pública temporal. Para verificar e instalar el APK sin guardar la clave en el sistema, ejecuta estos comandos desde el ZIP descomprimido.
+Para libadwaita, cambia `-qt` por `-gtk`. Si usas postmarketOS, comprueba que su base sea compatible con Alpine 3.25. Los archivos APK de esta tabla son paquetes de Alpine Linux. Descarga la clave pública temporal de la misma arquitectura que tu APK. Guarda ambos archivos en una carpeta vacía y ejecuta los siguientes comandos para instalar el paquete sin guardar la clave en el sistema.
 
 ```sh
 keys=$(mktemp -d)
@@ -92,7 +92,7 @@ sudo apk --keys-dir "$keys" add ./orbit-link-qt-*.apk
 rm -r "$keys"
 ```
 
-Cada cambio en `main`, solicitud de cambios hacia `main` o etiqueta `v*` genera ambos paquetes. También puedes iniciar la compilación manualmente. Para compilar en local usa `./packaging/build.sh arch` o `./packaging/build.sh deb`. Los paquetes se guardan en `dist/`.
+GitHub Actions compila las dos interfaces en cada cambio. Cuando `main` incorpora una versión nueva en [`orbit/__init__.py`](orbit/__init__.py), las siete compilaciones deben pasar sus pruebas antes de que se publiquen los 14 paquetes en Releases. Las versiones ya publicadas conservan sus archivos originales. Para compilar en local usa `./packaging/build.sh arch` o `./packaging/build.sh deb`. Los paquetes se guardan en `dist/`.
 
 Para usar la carpeta de fuentes basta con Python 3.10 o posterior, PyGObject con Gio, glib-networking, OpenSSL y una de las dos interfaces. Para Qt se requiere PySide6 6.8 o posterior, QtSvg, QtQuick, Controls, Dialogs, Templates, Window, Layouts y QtQml.WorkerScript. Para GTK se requiere GTK 4.12 o posterior, libadwaita 1.5 o posterior y sus módulos de introspección. En Arch y CachyOS puedes obtener todas las dependencias con `sudo pacman -S --needed glib-networking openssl python-gobject libadwaita gtk4 pyside6 qt6-declarative qt6-svg adwaita-icon-theme`. Consulta [el control de Debian](packaging/control) para la lista de paquetes en Debian 13.
 

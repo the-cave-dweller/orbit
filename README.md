@@ -4,7 +4,7 @@
 
 [![Linux packages](https://github.com/the-cave-dweller/orbit/actions/workflows/packages.yml/badge.svg?branch=main)](https://github.com/the-cave-dweller/orbit/actions/workflows/packages.yml)
 
-**English** · [Español](README.es.md)
+**English** · [Español](README.es.md) · **[Download the latest release](https://github.com/the-cave-dweller/orbit/releases/latest)**
 
 **Orbit connects Linux phones and desktops directly to KDE Connect devices.** Turn your phone into a remote for a living room PC, send a file from your laptop, or type on a paired device. Orbit runs its own network service. KDE Connect is optional on this side.
 
@@ -77,16 +77,16 @@ Remote input requires permission on the receiving device. Wayland may display a 
 
 ## Install or package
 
-Open the latest successful [GitHub Actions run](https://github.com/the-cave-dweller/orbit/actions/workflows/packages.yml) and choose your system under **Artifacts**. Unzip the download and run `sha256sum -c SHA256SUMS` in that directory. Install **one** package. Choose `orbit-link-qt` for Qt Quick or `orbit-link-gtk` for GTK 4 with libadwaita. They provide the same `orbit-link` command and application menu entry.
+Find your system and architecture on [GitHub Releases](https://github.com/the-cave-dweller/orbit/releases/latest). For a FuriPhone running Phosh, choose **Debian arm64 with libadwaita**. To check a download, save `SHA256SUMS` alongside it and run `sha256sum -c --ignore-missing SHA256SUMS`. Install **one** package. Choose `orbit-link-qt` for Qt Quick or `orbit-link-gtk` for GTK 4 with libadwaita. They provide the same `orbit-link` command and application menu entry.
 
-| System | Architectures | Install Qt from the extracted directory |
+| System | Architectures | Install Qt from the download directory |
 | --- | --- | --- |
 | Debian 13 | amd64, arm64 | `sudo apt install ./orbit-link-qt_*.deb` |
 | Fedora 45 | x86_64, aarch64 | `sudo dnf install --allowerasing ./orbit-link-qt-*.rpm` |
 | Arch Linux / CachyOS | x86_64 | `sudo pacman -U ./orbit-link-qt-*.pkg.tar.zst` |
 | Alpine 3.25 / postmarketOS | x86_64, aarch64 | `apk` ↓ |
 
-For libadwaita, replace `-qt` with `-gtk`. On postmarketOS, check that the underlying release is compatible with Alpine 3.25. The APK files are Alpine Linux packages. Each build includes its temporary public key. To verify and install the package without permanently trusting this key, run these commands in the extracted directory.
+For libadwaita, replace `-qt` with `-gtk`. On postmarketOS, check that the underlying release is compatible with Alpine 3.25. The APK files are Alpine Linux packages. Download the temporary public key for the same architecture as your APK. Save both files in an empty directory and run these commands there to install without permanently trusting the key.
 
 ```sh
 keys=$(mktemp -d)
@@ -95,7 +95,7 @@ sudo apk --keys-dir "$keys" add ./orbit-link-qt-*.apk
 rm -r "$keys"
 ```
 
-Pushes to `main`, pull requests targeting `main` and `v*` tags build both variants. You can also run the workflow manually. Use `./packaging/build.sh arch` or `./packaging/build.sh deb` for local builds in `dist/`.
+GitHub Actions builds both variants on every change. When `main` introduces a new version in [`orbit/__init__.py`](orbit/__init__.py), all seven native builds must pass before the 14 packages are published to Releases. Existing releases keep their original files. Use `./packaging/build.sh arch` or `./packaging/build.sh deb` for local builds in `dist/`.
 
 To install both interfaces from source for your user under `~/.local`, run `sh instalar.sh` after installing their dependencies. Find Orbit in your application menu or run `orbit-link --mando`.
 

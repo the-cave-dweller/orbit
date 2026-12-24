@@ -5,18 +5,21 @@ set -eu
 
 apk add --no-cache xvfb-run dbus font-dejavu
 apk add --no-cache --virtual .orbit-build abuild bash binutils pax-utils
-adduser -D builder
-addgroup builder abuild
-cd /home/builder
+# abuild names its key after the user and the current second. Use a unique
+# account per architecture so simultaneous builds produce distinct key names.
+builder="orbit-$(apk --print-arch)"
+adduser -D "$builder"
+addgroup "$builder" abuild
+cd "/home/$builder"
 mkdir tree
 cp -a /src/README*.md /src/LICENSE /src/data /src/docs /src/iniciar \
     /src/instalar.sh /src/orbit /src/packaging tree/
-chown -R builder:builder tree
+chown -R "$builder:$builder" tree
 
 # Trust this container's temporary build key for the install tests.
-su - builder -c 'abuild-keygen -a -n'
+su - "$builder" -c 'abuild-keygen -a -n'
 cp .config/abuild/*.rsa.pub /etc/apk/keys/
-su - builder -c 'cd tree/packaging/alpine && abuild -d -P /home/builder/packages'
+su - "$builder" -c 'cd tree/packaging/alpine && abuild -d -P "$HOME/packages"'
 apk del --no-cache .orbit-build
 
 # Keep downloaded dependencies in the container cache for the second install.
@@ -42,4 +45,4 @@ apk add ./orbit-link-qt-*.apk
 check_install qt
 cp "$@" /src/out/
 # Bundle only the public half for verification outside the container.
-cp /home/builder/.config/abuild/*.rsa.pub /src/out/
+cp "/home/$builder/.config/abuild/"*.rsa.pub /src/out/
