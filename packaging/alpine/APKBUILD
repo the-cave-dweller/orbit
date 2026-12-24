@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-only
+pkgname=orbit-link-gtk
+pkgver=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "${startdir:-$PWD}/../../orbit/__init__.py")
+pkgrel=0
+pkgdesc="Device sharing and remote control over KDE Connect (GTK 4 and libadwaita)"
+url="https://github.com/the-cave-dweller/orbit"
+arch="aarch64 x86_64"
+license="GPL-3.0-only"
+_common="python3 py3-gobject3 glib kdeconnect hicolor-icon-theme"
+depends="$_common gtk4.0 libadwaita adwaita-icon-theme glycin-svg !orbit-link-qt"
+makedepends="bash"
+provides="orbit-link=$pkgver-r$pkgrel"
+subpackages="orbit-link-qt:_qt"
+source=""
+builddir="$startdir/../.."
+options="!check" # ci.sh tests both installed packages in separate sessions.
+
+package() {
+	cd "$builddir"
+	ORBIT_UI=gtk PREFIX=/usr DESTDIR="$pkgdir" bash ./instalar.sh
+}
+
+_qt() {
+	pkgdesc="Device sharing and remote control over KDE Connect (Qt Quick)"
+	depends="$_common py3-pyside6 qt6-qtdeclarative qt6-qtsvg qt6-qtbase-wayland !orbit-link-gtk"
+	provides="orbit-link=$pkgver-r$pkgrel"
+	cd "$builddir"
+	ORBIT_UI=qt PREFIX=/usr DESTDIR="$subpkgdir" bash ./instalar.sh
+}

@@ -15,7 +15,7 @@ Se probó en CachyOS x86-64 con KDE Connect 26.12.0, PySide6 6.12.1, GTK 4.24.2 
 
 El bucle local emplea la clase `TestDaemon` del proyecto KDE Connect y su biblioteca instalada. Usa D-Bus, el núcleo de KDE Connect y sus complementos reales dentro de una sesión temporal sin transporte de red. Solo el dispositivo receptor, los reproductores y la salida física se sustituyen por elementos de laboratorio. Una ventana Qt recibió el texto y la edición. El cursor de Xvfb se desplazó 18 píxeles a la derecha y 7 hacia arriba. Se comparó byte por byte un archivo de 65 536 bytes cuyo nombre incluía espacios, una almohadilla y un carácter acentuado.
 
-Las pruebas no miden alcance Wi-Fi, permisos de un compositor Wayland real, recepción física de Android, latencia de red ni compatibilidad de un modelo concreto de teléfono Linux. El soporte de batería y de llamadas de localización se verificó en el código o con datos de prueba, sin hacer sonar un teléfono. El paquete Debian contiene código independiente de la arquitectura. No se arrancó un sistema Debian ARM64 para probarlo.
+Las pruebas no miden alcance Wi-Fi, permisos de un compositor Wayland real, recepción física de Android, latencia de red ni compatibilidad de un modelo concreto de teléfono Linux. El soporte de batería y de llamadas de localización se verificó en el código o con datos de prueba, sin hacer sonar un teléfono. El flujo de [paquetes de Linux](https://github.com/the-cave-dweller/orbit/actions/workflows/packages.yml) instala cada variante en su distribución y ejecuta las pruebas del núcleo y del mando desde el paquete instalado. Las pruebas en ARM64 usan ejecutores nativos.
 
 ## Cómo repetirlas
 

@@ -2,6 +2,8 @@
 
 # Orbit
 
+[![Linux packages](https://github.com/the-cave-dweller/orbit/actions/workflows/packages.yml/badge.svg?branch=main)](https://github.com/the-cave-dweller/orbit/actions/workflows/packages.yml)
+
 **English** · [Español](README.es.md)
 
 **Orbit is a KDE Connect client for Linux phones and desktops.** Turn your phone into a remote for a living room PC, send a file from your laptop, or type on a paired device. Orbit uses your existing KDE Connect pairings.
@@ -30,7 +32,7 @@ Screenshots show the local demo with sample devices.
 
 ## Run from source
 
-Orbit uses the **KDE Connect desktop service** over session D-Bus for discovery, pairing and transport. Install `kdeconnect`, Python 3.10 or later, PyGObject with Gio and at least one of the following interfaces.
+Orbit uses the **KDE Connect desktop service** over session D-Bus for discovery, pairing and transport. Install `kdeconnect` (`kdeconnectd` on Fedora), Python 3.10 or later, PyGObject with Gio and at least one of the following interfaces.
 
 | Interface | Requirements |
 | --- | --- |
@@ -65,14 +67,27 @@ Remote input requires permission on the receiving device. Wayland may display a 
 
 ## Install or package
 
-Run `./instalar.sh` to install Orbit for your user under `~/.local`. Find Orbit in your application menu or run `orbit-link --mando`.
+Open the latest successful [GitHub Actions run](https://github.com/the-cave-dweller/orbit/actions/workflows/packages.yml) and choose your system under **Artifacts**. Unzip the download and run `sha256sum -c SHA256SUMS` in that directory. Install **one** package. Choose `orbit-link-qt` for Qt Quick or `orbit-link-gtk` for GTK 4 with libadwaita. They provide the same `orbit-link` command and application menu entry.
 
-| Platform | Build locally | Install from the project directory |
+| System | Architectures | Install Qt from the extracted directory |
 | --- | --- | --- |
-| Arch Linux / CachyOS | `./packaging/build.sh arch` | `sudo pacman -U ./dist/orbit-link-0.1.0-1-any.pkg.tar.zst` |
-| Debian 13 | `./packaging/build.sh deb` | `sudo apt install ./dist/orbit-link_0.1.0-1_all.deb` |
+| Debian 13 | amd64, arm64 | `sudo apt install ./orbit-link-qt_*.deb` |
+| Fedora 45 | x86_64, aarch64 | `sudo dnf install --allowerasing ./orbit-link-qt-*.rpm` |
+| Arch Linux / CachyOS | x86_64 | `sudo pacman -U ./orbit-link-qt-*.pkg.tar.zst` |
+| Alpine 3.25 / postmarketOS | x86_64, aarch64 | `apk` ↓ |
 
-Use `makepkg` on Arch or `dpkg-deb` on Debian. Both packages include both interfaces.
+For libadwaita, replace `-qt` with `-gtk`. On postmarketOS, check that the underlying release is compatible with Alpine 3.25. The APK files are Alpine Linux packages. Each build includes its temporary public key. To verify and install the package without permanently trusting this key, run these commands in the extracted directory.
+
+```sh
+keys=$(mktemp -d)
+cp /etc/apk/keys/*.pub ./*.rsa.pub "$keys/"
+sudo apk --keys-dir "$keys" add ./orbit-link-qt-*.apk
+rm -r "$keys"
+```
+
+Pushes to `main`, pull requests targeting `main` and `v*` tags build both variants. You can also run the workflow manually. Use `./packaging/build.sh arch` or `./packaging/build.sh deb` for local builds in `dist/`.
+
+To install both interfaces from source for your user under `~/.local`, run `sh instalar.sh` after installing their dependencies. Find Orbit in your application menu or run `orbit-link --mando`.
 
 ## Tests
 
@@ -82,7 +97,7 @@ python3 -B tests/qt_smoke.py
 xvfb-run -a python3 -B tests/gtk_smoke.py
 ```
 
-The interface tests use the local demo. The integration tests use KDE Connect's loopback provider, a virtual display and an isolated session bus. They cover typing, pointer motion, file transfer, media controls, system volume and unpairing. Physical Android devices and Debian ARM64 still need testing. See [test instructions and results](docs/Pruebas.md) in Spanish.
+The interface tests use the local demo. The integration tests use KDE Connect's loopback provider, a virtual display and an isolated session bus. They cover typing, pointer motion, file transfer, media controls, system volume and unpairing. The package checks use native Linux runners and simulated devices. Physical Android devices still need testing. See [test instructions and results](docs/Pruebas.md) in Spanish.
 
 ## Credits and license
 

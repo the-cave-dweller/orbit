@@ -2,13 +2,15 @@
 
 # Orbit
 
+[![Linux packages](https://github.com/the-cave-dweller/orbit/actions/workflows/packages.yml/badge.svg?branch=main)](https://github.com/the-cave-dweller/orbit/actions/workflows/packages.yml)
+
 [English](README.md) · **Español**
 
 **Orbit es un cliente de KDE Connect para teléfonos y escritorios Linux.** Convierte tu teléfono en un mando para el equipo de la sala o usa tu computadora para enviar archivos, escribir en otro dispositivo y controlar la reproducción.
 
 Elige entre dos interfaces táctiles en español. Qt 6 Quick se integra con Plasma y Plasma Mobile. GTK 4 con libadwaita se adapta a GNOME y Phosh.
 
-El servicio de KDE Connect se ocupa de encontrar dispositivos, vincularlos y transportar los datos. Orbit usa su interfaz D-Bus de sesión y conserva los vínculos existentes. Necesitas el paquete `kdeconnect` en el equipo que ejecuta Orbit. En Android funciona con la aplicación habitual de KDE Connect.
+El servicio de KDE Connect se ocupa de encontrar dispositivos, vincularlos y transportar los datos. Orbit usa su interfaz D-Bus de sesión y conserva los vínculos existentes. Necesitas el servicio `kdeconnect` (`kdeconnectd` en Fedora) en el equipo que ejecuta Orbit. En Android funciona con la aplicación habitual de KDE Connect.
 
 | Qt Quick | GTK 4 y libadwaita |
 | --- | --- |
@@ -64,16 +66,29 @@ En modo de prueba Orbit simula tres equipos. No abre el canal de KDE Connect ni 
 
 ## Instalación opcional
 
-Genera el paquete local con `./packaging/build.sh arch` o `./packaging/build.sh deb`. Encontrarás el resultado en `dist/`. Los paquetes incluyen las dos interfaces. En el menú de aplicaciones busca **Orbit**. El comando instalado es `orbit-link`, con las mismas opciones que `./iniciar`. El menú contextual permite abrir el mando o elegir una interfaz.
+Abre la última ejecución correcta de [GitHub Actions](https://github.com/the-cave-dweller/orbit/actions/workflows/packages.yml) y descarga el archivo de tu sistema en **Artifacts**. Descomprime el ZIP y ejecuta `sha256sum -c SHA256SUMS` en esa carpeta. Elige **un** paquete. `orbit-link-qt` usa Qt Quick y `orbit-link-gtk` usa GTK 4 con libadwaita. Ambos instalan el comando `orbit-link` y la misma entrada en el menú.
 
-| Sistema | Instalar el paquete local desde su carpeta |
-| --- | --- |
-| CachyOS o Arch Linux | `sudo pacman -U ./orbit-link-0.1.0-1-any.pkg.tar.zst` |
-| Debian 13, incluidas ARM64 y AMD64 | `sudo apt install ./orbit-link_0.1.0-1_all.deb` |
+| Sistema | Arquitecturas | Instalar Qt desde la carpeta descomprimida |
+| --- | --- | --- |
+| Debian 13 | amd64, arm64 | `sudo apt install ./orbit-link-qt_*.deb` |
+| Fedora 45 | x86_64, aarch64 | `sudo dnf install --allowerasing ./orbit-link-qt-*.rpm` |
+| Arch Linux / CachyOS | x86_64 | `sudo pacman -U ./orbit-link-qt-*.pkg.tar.zst` |
+| Alpine 3.25 / postmarketOS | x86_64, aarch64 | `apk` ↓ |
+
+Para libadwaita, cambia `-qt` por `-gtk`. Si usas postmarketOS, comprueba que su base sea compatible con Alpine 3.25. Los archivos APK de esta tabla son paquetes de Alpine Linux. Cada compilación incluye su clave pública temporal. Para verificar e instalar el APK sin guardar la clave en el sistema, ejecuta estos comandos desde el ZIP descomprimido.
+
+```sh
+keys=$(mktemp -d)
+cp /etc/apk/keys/*.pub ./*.rsa.pub "$keys/"
+sudo apk --keys-dir "$keys" add ./orbit-link-qt-*.apk
+rm -r "$keys"
+```
+
+Cada cambio en `main`, solicitud de cambios hacia `main` o etiqueta `v*` genera ambos paquetes. También puedes iniciar la compilación manualmente. Para compilar en local usa `./packaging/build.sh arch` o `./packaging/build.sh deb`. Los paquetes se guardan en `dist/`.
 
 Para usar la carpeta de fuentes basta con Python 3.10 o posterior, PyGObject con Gio, KDE Connect y una de las dos interfaces. Para Qt se requiere PySide6 6.8 o posterior, QtSvg, QtQuick, Controls, Dialogs, Templates, Window, Layouts y QtQml.WorkerScript. Para GTK se requiere GTK 4.12 o posterior, libadwaita 1.5 o posterior y sus módulos de introspección. En Arch y CachyOS puedes obtener todas las dependencias con `sudo pacman -S --needed kdeconnect python-gobject libadwaita gtk4 pyside6 qt6-declarative qt6-svg adwaita-icon-theme`. Consulta [el control de Debian](packaging/control) para la lista de paquetes en Debian 13.
 
-Si usas las fuentes con las dependencias ya instaladas, `./instalar.sh` instala una copia para tu usuario bajo `~/.local`. No es necesario hacerlo si utilizas el paquete del sistema. La instalación deja intacta la configuración de KDE Connect.
+Si usas las fuentes con las dependencias ya instaladas, `sh instalar.sh` instala una copia para tu usuario bajo `~/.local`. No es necesario hacerlo si utilizas el paquete del sistema. La instalación deja intacta la configuración de KDE Connect.
 
 ## Desarrollo
 

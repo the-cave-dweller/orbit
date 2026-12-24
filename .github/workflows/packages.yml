@@ -1,0 +1,65 @@
+name: Linux packages
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: ${{ matrix.distro }} ${{ matrix.arch }} · libadwaita + Qt
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { distro: debian, arch: arm64,   runner: ubuntu-24.04-arm, image: 'debian:trixie' }
+          - { distro: debian, arch: amd64,   runner: ubuntu-24.04,     image: 'debian:trixie' }
+          - { distro: alpine, arch: aarch64, runner: ubuntu-24.04-arm, image: 'alpine:3.25' }
+          - { distro: alpine, arch: x86_64,  runner: ubuntu-24.04,     image: 'alpine:3.25' }
+          - { distro: fedora, arch: aarch64, runner: ubuntu-24.04-arm, image: 'fedora:45' }
+          - { distro: fedora, arch: x86_64,  runner: ubuntu-24.04,     image: 'fedora:45' }
+          - { distro: arch,   arch: x86_64,  runner: ubuntu-24.04,     image: 'archlinux:base-devel' }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build, install and test both interfaces in ${{ matrix.image }}
+        env:
+          DISTRO: ${{ matrix.distro }}
+          IMAGE: ${{ matrix.image }}
+        run: |
+          source_dir="$RUNNER_TEMP/orbit-source"
+          mkdir -p "$source_dir/out" out
+          git archive HEAD | tar -x -C "$source_dir"
+          docker run --rm -v "$source_dir:/src:ro" -v "$PWD/out:/src/out:rw" \
+            -w /src "$IMAGE" sh "packaging/$DISTRO/ci.sh"
+
+      - name: Verify both packages and generate checksums
+        working-directory: out
+        run: |
+          shopt -s nullglob
+          gtk=(orbit-link-gtk[._-]*)
+          qt=(orbit-link-qt[._-]*)
+          test "${#gtk[@]}" -eq 1 && test -s "${gtk[0]}" || exit 1
+          test "${#qt[@]}" -eq 1 && test -s "${qt[0]}" || exit 1
+          sha256sum ./* > SHA256SUMS
+          sha256sum --check SHA256SUMS
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: orbit-${{ matrix.distro }}-${{ matrix.arch }}
+          path: out/*
+          if-no-files-found: error

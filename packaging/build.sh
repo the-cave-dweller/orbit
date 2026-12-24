@@ -9,9 +9,7 @@ temp="$(mktemp -d)"
 trap 'rm -rf -- "$temp"' EXIT
 case "${1:-}" in
     deb)
-        DESTDIR="$temp/pkg" PREFIX=/usr ./instalar.sh
-        install -Dm644 packaging/control "$temp/pkg/DEBIAN/control"
-        dpkg-deb --root-owner-group --build "$temp/pkg" "$out/"
+        bash packaging/debian/build.sh "$out"
         ;;
     arch)
         cp -r orbit data docs LICENSE README.md README.es.md instalar.sh iniciar packaging/PKGBUILD "$temp/"

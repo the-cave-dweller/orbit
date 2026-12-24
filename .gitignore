@@ -11,6 +11,7 @@ htmlcov/
 # Build output and local packages
 build/
 dist/
+/out/
 *.egg-info/
 *.pkg.tar.*
 *.deb
