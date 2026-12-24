@@ -1,6 +1,16 @@
-# Verificación de Orbit 0.1.0
+# Verificación de Orbit 0.2.0
 
-Se probó en CachyOS x86-64 con KDE Connect 26.12.0, PySide6 6.12.1, GTK 4.24.2 y libadwaita 1.10.0. `./iniciar --status` pudo leer el servicio normal del escritorio. Este servicio no tenía otros dispositivos disponibles durante las pruebas. Los datos de las capturas de la aplicación se simularon con `--demo`.
+## Servicio nativo
+
+Se probaron dos identidades nuevas por TCP y TLS en la interfaz local. Las pruebas abarcan el código de vinculación, la caducidad de una solicitud, el rechazo de un certificado distinto, la reconexión con el certificado guardado y la desvinculación. También se verificó una transferencia de 196 609 bytes entre dos instancias de Orbit.
+
+El proveedor LAN de KDE Connect 26.12.0 se ejecutó en un espacio de nombres de red privado, con una sesión D-Bus y una pantalla virtual. Orbit se conectó mediante su propio motor. Pasaron las pruebas de escritura, teclado, movimiento del puntero, texto compartido y transferencia de 65 536 bytes, además de las pruebas multimedia con dos reproductores y las de volumen con la salida nula de PipeWire. El receptor dejó de aceptar entradas al desvincularlo.
+
+En FuriOS ARM64 con Phosh se importó un vínculo local existente y se retiró el paquete de KDE Connect del teléfono. Tras reiniciar el servicio de Orbit se recuperó la conexión con el receptor de escritorio y se leyeron sus funciones disponibles. Esta comprobación no envió pulsaciones al escritorio real.
+
+## Pruebas del modo opcional por D-Bus
+
+Se probó en CachyOS x86-64 con KDE Connect 26.12.0, PySide6 6.12.1, GTK 4.24.2 y libadwaita 1.10.0. `./iniciar --kdeconnect --status` pudo leer el servicio normal del escritorio. Este servicio no tenía otros dispositivos disponibles durante las pruebas. Los datos de las capturas de la aplicación se simularon con `--demo`.
 
 ## Resultados
 
@@ -35,7 +45,14 @@ git clone --depth 1 --branch v26.12.0 https://github.com/KDE/kdeconnect-kde.git 
 ./tests/volume.sh /tmp/orbit-kde-src
 ```
 
-Cada script crea su propia pantalla virtual y directorio de usuario, separa los buses de sesión y usa solo el proveedor de bucle local. Los scripts en Python comprueban ese aislamiento. El segundo arnés inicia una instancia temporal de PipeWire con una única salida nula. No necesita reproducir audio.
+Cada script anterior crea su propia pantalla virtual y directorio de usuario, separa los buses de sesión y usa solo el proveedor de bucle local. Los scripts en Python comprueban ese aislamiento. El segundo arnés inicia una instancia temporal de PipeWire con una única salida nula. No necesita reproducir audio.
+
+Para probar el motor propio contra el proveedor LAN real se necesita también Bubblewrap con espacios de nombres de red disponibles. Los comandos siguientes limitan la red al bucle local y usan identidades temporales.
+
+```sh
+./tests/native_lan.sh /tmp/orbit-kde-src
+./tests/native_lan.sh /tmp/orbit-kde-src volume
+```
 
 ## Prueba física sugerida
 

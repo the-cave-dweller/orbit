@@ -26,7 +26,11 @@ for ui in gtk qt; do
     test "$#" -eq 1
     rpm -qp --requires "$1"
     dnf -y -q install --allowerasing "./$1"
-    rpm -q "orbit-link-$ui" kdeconnectd
+    rpm -q "orbit-link-$ui" glib-networking openssl
+    if rpm -q --quiet kdeconnectd; then
+        echo "The package pulled in the KDE Connect daemon" >&2
+        exit 1
+    fi
     if [ "$ui" = qt ] && rpm -q --quiet orbit-link-gtk; then
         echo "The GTK package was not replaced" >&2
         exit 1

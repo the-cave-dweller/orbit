@@ -26,10 +26,10 @@ def read_sink():
     return levels, sink["mute"]
 
 
-def check():
-    uid = verify_isolation()
+def check(native=None):
+    uid = verify_isolation(native)
     read_sink()
-    client = Client()
+    client = native or Client()
     state = {}
 
     def wait(label, condition, timeout=8):
@@ -43,7 +43,7 @@ def check():
         raise AssertionError((label, state, client.messages(), read_sink()))
 
     def change(action, delta, expected, mute):
-        if verify_isolation() != uid or state["volume_label"] != "OrbitSilent":
+        if verify_isolation(native) != uid or state["volume_label"] != "OrbitSilent":
             raise RuntimeError("Output changed")
         read_sink()
         client.send(action, delta)

@@ -11,7 +11,7 @@ trap 'rm -rf -- "$lab"' EXIT
 test -r "$src/tests/testdaemon.h"
 command -v pactl pipewire >/dev/null
 echo '#define KDECONNECTCORE_EXPORT' > "$lab/kdeconnectcore_export.h"
-c++ -fPIC -std=c++20 -I"$src" -I"$src/core" -I"$lab" -I/usr/include/KF6/KCoreAddons \
+c++ -fPIC -std=c++20 -I"$src" -I"$src/core" -I"$lab" -I/usr/include/KF6/KCoreAddons -I/usr/include/KF6/KI18n \
     tests/loopback.cpp $(pkg-config --cflags --libs Qt6Widgets Qt6Network Qt6DBus) \
     -lKF6CoreAddons -l:libkdeconnectcore.so.26 -o "$lab/loopback"
 export PYTHONPATH="$root" ORBIT_TEST_ISOLATED=1
@@ -83,5 +83,9 @@ timeout 5 pactl --server="$PULSE_SERVER" list short sinks
 id=$!
 for i in {1..100}; do grep -q "LOOPBACK READY 1" "$HOME/log" && break; sleep 0.1; done
 grep -q "LOOPBACK READY 1" "$HOME/log"
-python3 -B tests/volume.py
+if [[ -n "${ORBIT_TEST_LAN:-}" ]]; then
+    python3 -B tests/native_lan.py
+else
+    python3 -B tests/volume.py
+fi
 '

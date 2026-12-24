@@ -24,15 +24,22 @@ cd "packages/packaging/$(apk --print-arch)"
 set -- ./*.apk
 test "$#" -eq 2
 apk verify "$@"
+check_install() {
+    if apk info -e kdeconnect || apk info -e kdeconnectd; then
+        echo "The package pulled in KDE Connect" >&2
+        exit 1
+    fi
+    sh /src/packaging/ci-check.sh "$1"
+}
 apk add --cache-packages ./orbit-link-gtk-*.apk
-sh /src/packaging/ci-check.sh gtk
+check_install gtk
 if apk add ./orbit-link-qt-*.apk; then
     echo "Both Orbit variants were accepted together" >&2
     exit 1
 fi
 apk del orbit-link-gtk
 apk add ./orbit-link-qt-*.apk
-sh /src/packaging/ci-check.sh qt
+check_install qt
 cp "$@" /src/out/
 # Bundle only the public half for verification outside the container.
 cp /home/builder/.config/abuild/*.rsa.pub /src/out/

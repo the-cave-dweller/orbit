@@ -15,18 +15,18 @@ def pointer():
     return int(pos["X"]), int(pos["Y"])
 
 
-def check():
-    uid = verify_isolation()
+def check(native=None):
+    uid = None if native else verify_isolation()
     home = Path.home()
     received, shared = home/"received", home/"shared"
-    client = Client()
+    client = native or Client()
     state = {}
 
     def wait(label, condition, timeout=8):
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             state.update(client.poll() or {})
-            if state.get("selected") == uid and condition():
+            if state.get("selected") and (not uid or state["selected"] == uid) and condition():
                 print("OK", label, flush=True)
                 return
             time.sleep(.025)

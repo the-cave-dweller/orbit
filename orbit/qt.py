@@ -89,6 +89,8 @@ class Bridge(QObject):
     @Slot(str)
     @Slot(str, "QVariant")
     def send(self, action, value=None):
+        if action == "clipboard" and getattr(self.client, "direct", False):
+            value = QGuiApplication.clipboard().text()
         self.client.send(action, value)
 
     @Slot(QUrl)

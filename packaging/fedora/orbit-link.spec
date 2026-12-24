@@ -12,8 +12,8 @@ BuildRequires:  python3
 Requires:       python3 >= 3.10
 Requires:       python3-gobject%{?_isa}
 Requires:       hicolor-icon-theme
-# Fedora ships the D-Bus service separately from the Plasma applications.
-Requires:       kdeconnectd%{?_isa} >= 24.12
+Requires:       glib-networking%{?_isa}
+Requires:       openssl
 Provides:       orbit-link = %{version}-%{release}
 
 %if "%{ui}" == "gtk"
@@ -36,8 +36,8 @@ Conflicts:      orbit-link-gtk
 %endif
 
 %description
-Orbit uses the KDE Connect service to pair nearby devices, send files,
-control playback and use a remote touchpad and keyboard.
+Orbit pairs nearby devices, sends files and controls media, keyboard and
+pointer input using its own implementation of the KDE Connect protocol.
 
 %install
 ORBIT_UI=%{ui} PREFIX=%{_prefix} DESTDIR="%{buildroot}" bash ./instalar.sh

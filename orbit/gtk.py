@@ -335,7 +335,20 @@ class Window(Adw.ApplicationWindow):
         return row
 
     def action(self, text, action, value=None, *, cap=None, **kwargs):
-        widget = button(text, lambda: self.client.send(action, value), **kwargs)
+        def activate():
+            if action == "clipboard" and getattr(self.client, "direct", False):
+                selected = self.state["selected"]
+                def read(clipboard, result):
+                    try:
+                        content = clipboard.read_text_finish(result)
+                    except GLib.Error:
+                        content = None
+                    if selected == self.state["selected"]:
+                        self.client.send("clipboard", content)
+                self.get_clipboard().read_text_async(None, read)
+            else:
+                self.client.send(action, value)
+        widget = button(text, activate, **kwargs)
         return self.gate(widget, cap) if cap else widget
 
     def gate(self, widget, capability):

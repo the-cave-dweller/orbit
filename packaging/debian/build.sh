@@ -51,11 +51,11 @@ Installed-Size: $(du -sk --apparent-size "$stage/usr" | cut -f1)
 Provides: orbit-link
 Conflicts: orbit-link-$other, orbit-link (>= 0)
 Replaces: orbit-link-$other, orbit-link
-Depends: python3 (>= 3.10), python3-gi, gir1.2-glib-2.0, kdeconnect (>= 24.12),
+Depends: python3 (>= 3.10), python3-gi, gir1.2-glib-2.0, glib-networking, openssl,
  $deps
 Description: Orbit - remote control and device sharing ($frontend)
  Pair devices, share files, control media and use a remote touchpad and
- keyboard through KDE Connect.
+ keyboard with Orbit's own implementation of the KDE Connect protocol.
 EOF
     dpkg-deb --root-owner-group --build "$stage" "$out"
 done

@@ -8,7 +8,7 @@ url='https://github.com/the-cave-dweller/orbit'
 arch=('x86_64')
 license=('GPL-3.0-only')
 options=('!debug' '!strip')
-_common=('python' 'python-gobject' 'kdeconnect>=24.12' 'hicolor-icon-theme')
+_common=('python' 'python-gobject' 'glib-networking' 'openssl' 'hicolor-icon-theme')
 
 _package() {
     cd "$startdir"
@@ -16,7 +16,7 @@ _package() {
 }
 
 package_orbit-link-gtk() {
-    pkgdesc='Device sharing and remote control via KDE Connect (GTK 4 and libadwaita)'
+    pkgdesc='Standalone device sharing and remote control compatible with KDE Connect (GTK 4 and libadwaita)'
     depends=("${_common[@]}" 'libadwaita' 'gtk4' 'librsvg' 'adwaita-icon-theme')
     provides=("orbit-link=$pkgver")
     conflicts=('orbit-link')
@@ -24,7 +24,7 @@ package_orbit-link-gtk() {
 }
 
 package_orbit-link-qt() {
-    pkgdesc='Device sharing and remote control via KDE Connect (Qt Quick)'
+    pkgdesc='Standalone device sharing and remote control compatible with KDE Connect (Qt Quick)'
     depends=("${_common[@]}" 'pyside6>=6.8' 'qt6-declarative' 'qt6-svg' 'qt6-wayland')
     provides=("orbit-link=$pkgver")
     conflicts=('orbit-link')

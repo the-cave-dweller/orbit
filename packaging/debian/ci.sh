@@ -20,5 +20,9 @@ for ui in gtk qt; do
         test "$(dpkg-query -W -f='${db:Status-Status}' orbit-link-gtk 2>/dev/null || true)" != installed
         apt-get install -y --no-install-recommends python3-pyside6.qttest
     fi
+    if dpkg-query -W -f='${db:Status-Status}\n' kdeconnect kdeconnectd 2>/dev/null | grep -qx installed; then
+        echo "The package pulled in KDE Connect" >&2
+        exit 1
+    fi
     sh /src/packaging/ci-check.sh "$ui"
 done

@@ -6,7 +6,7 @@
 
 **English** · [Español](README.es.md)
 
-**Orbit is a KDE Connect client for Linux phones and desktops.** Turn your phone into a remote for a living room PC, send a file from your laptop, or type on a paired device. Orbit uses your existing KDE Connect pairings.
+**Orbit connects Linux phones and desktops directly to KDE Connect devices.** Turn your phone into a remote for a living room PC, send a file from your laptop, or type on a paired device. Orbit runs its own network service. KDE Connect is optional on this side.
 
 Choose **Qt 6 Quick** for Plasma and Plasma Mobile or **GTK 4 with libadwaita** for GNOME and Phosh. Both interfaces adapt to the window size. The current interface language is Spanish.
 
@@ -32,7 +32,7 @@ Screenshots show the local demo with sample devices.
 
 ## Run from source
 
-Orbit uses the **KDE Connect desktop service** over session D-Bus for discovery, pairing and transport. Install `kdeconnect` (`kdeconnectd` on Fedora), Python 3.10 or later, PyGObject with Gio and at least one of the following interfaces.
+Install Python 3.10 or later, PyGObject with Gio, the GIO TLS backend (`glib-networking`), the OpenSSL command line tools and one of these interfaces.
 
 | Interface | Requirements |
 | --- | --- |
@@ -42,7 +42,7 @@ Orbit uses the **KDE Connect desktop service** over session D-Bus for discovery,
 On Arch Linux and CachyOS you can install the dependencies for both interfaces with this command.
 
 ```sh
-sudo pacman -S --needed git kdeconnect python-gobject libadwaita gtk4 pyside6 qt6-declarative qt6-svg adwaita-icon-theme
+sudo pacman -S --needed git glib-networking openssl python-gobject libadwaita gtk4 pyside6 qt6-declarative qt6-svg adwaita-icon-theme
 ```
 
 On Debian 13, see the [package dependencies](packaging/control). Once your dependencies are installed, start Orbit from the project directory.
@@ -54,6 +54,16 @@ cd orbit
 ```
 
 The launcher prefers Qt on Plasma and GTK elsewhere. Use `./iniciar --qt` or `./iniciar --gtk` to choose. Try `./iniciar --demo --mando` to explore the remote without connecting to a device. Run `./iniciar --status` to inspect the local service and available devices.
+
+## Using Orbit on its own
+
+Orbit starts a per-user background process on first use. It discovers peers over IPv4 on the local network and exchanges KDE Connect protocol 8 packets over TLS. The service stays available after closing the window to receive files and notifications. Close all windows and run `./iniciar --stop-service` to stop it. Start it without a window with `./iniciar --service`.
+
+- For a **new device**, open Orbit, select the other device and compare both codes before accepting a pairing.
+- To **reuse existing pairings** on Linux, stop the local KDE Connect daemon and disable its autostart. Before the first normal launch, run `./iniciar --import-kdeconnect` once. Orbit copies the identity and trusted certificates locally into its own configuration. Keep both copies private. Run only one service with that identity. After migration, each copy has its own list of trusted devices.
+- To use the previous D-Bus client explicitly, stop Orbit's background service and run `./iniciar --kdeconnect` with KDE Connect installed.
+
+Received files go into the **Orbit** folder under Downloads. Files and shared links never open automatically. Orbit displays live notifications when the paired device shares them. Clipboard text only leaves Orbit when you press **Enviar portapapeles**. The remote controls a compatible receiver. Orbit does not inject incoming keystrokes or run remote commands.
 
 ## Connect a device
 
@@ -101,6 +111,6 @@ The interface tests use the local demo. The integration tests use KDE Connect's 
 
 ## Credits and license
 
-Orbit is an independent client. [BesselDSP](https://github.com/the-cave-dweller/bessel-dsp) inspired the shared backend and two native interfaces. The device and sharing workflows draw on [KDE Connect for Android](https://github.com/KDE/kdeconnect-android). [KDE TV Remote](https://github.com/Isksks/KDE-tv-remote) inspired the remote layout and touch controls. [KDE Connect for Linux](https://github.com/KDE/kdeconnect-kde) provides the desktop service.
+Orbit is an independent client. [BesselDSP](https://github.com/the-cave-dweller/bessel-dsp) inspired the shared backend and two native interfaces. The device and sharing workflows draw on [KDE Connect for Android](https://github.com/KDE/kdeconnect-android). [KDE TV Remote](https://github.com/Isksks/KDE-tv-remote) inspired the remote layout and touch controls. [KDE Connect for Linux](https://github.com/KDE/kdeconnect-kde) provides the optional D-Bus service and the reference receiver for integration tests.
 
 Orbit is free software under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`).

@@ -27,6 +27,7 @@ if [ -z "${DESTDIR:-}" ] && [ -e "$bin" ] && [ "$(readlink -f "$bin")" != "$lib/
 fi
 install -d "$lib/orbit" "$(dirname "$bin")" "$(dirname "$desktop")" "$(dirname "$icon")" "$dest/share/doc/orbit-link"
 install -m 644 orbit/__init__.py orbit/__main__.py orbit/backend.py orbit/client.py orbit/demo.py \
+    orbit/identity.py orbit/direct.py orbit/hub.py orbit/plugins.py orbit/service.py orbit/transfers.py orbit/wire.py \
     orbit/preferences.py orbit/protocol.py orbit/state.py orbit/orbit.svg "$lib/orbit/"
 if [ "$ui" != qt ]; then
   install -m 644 orbit/gtk.py orbit/gtk.css "$lib/orbit/"

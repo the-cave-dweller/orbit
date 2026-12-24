@@ -1,6 +1,6 @@
 # Cómo usar el mando con Android
 
-Orbit se comunica con el servicio local de KDE Connect por D-Bus. El servicio conserva los emparejamientos y transporta las acciones al dispositivo elegido. El teléfono puede usar la aplicación normal de KDE Connect. El APK de KDE TV Remote se estudió como referencia de diseño. No hace falta instalarlo.
+Orbit usa directamente el protocolo 8 de KDE Connect. Las referencias a D-Bus en este análisis corresponden al modo opcional `--kdeconnect`. El teléfono puede usar la aplicación normal de KDE Connect. El APK de KDE TV Remote se estudió como referencia de diseño. No hace falta instalarlo.
 
 ## Si el destino es un teléfono o una tableta
 

@@ -33,7 +33,7 @@ INTERFACES = Gio.DBusNodeInfo.new_for_xml(f"""
 </node>""")
 
 
-def verify_isolation():
+def verify_isolation(native=None):
     if os.getenv("ORBIT_TEST_ISOLATED") != "1" or not os.getenv("DBUS_SESSION_BUS_ADDRESS"):
         raise SystemExit("Requires a private D-Bus session with the loopback harness.")
     bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
@@ -44,6 +44,12 @@ def verify_isolation():
 
     providers = read("linkProviders")
     uid = read("selfId")
+    if native:
+        import socket
+        assert os.environ["ORBIT_TEST_LAN"] == "1"
+        assert all(name == "lo" for _, name in socket.if_nameindex())
+        assert uid and uid in read("devices")
+        return uid
     if (not uid or read("devices") != [uid] or len(providers) != 1
             or providers[0].split("|")[1:2] != ["loopback"]):
         raise SystemExit("Only a single KDE Connect loopback device is permitted.")
@@ -97,9 +103,9 @@ class SilentPlayer:
         self.bus.close_sync(None)
 
 
-def main():
-    uid = verify_isolation()
-    client = Client()
+def main(native=None):
+    uid = verify_isolation(native)
+    client = native or Client()
     state = {}
     players = []
     ctx = GLib.MainContext.default()
@@ -117,7 +123,7 @@ def main():
         raise AssertionError((label, state, client.messages(), [p.calls for p in players]))
 
     def send(action, value=None):
-        if state["selected"] != uid or verify_isolation() != uid:
+        if state["selected"] != uid or verify_isolation(native) != uid:
             raise RuntimeError("Loopback device changed")
         if action != "pair" and (not state["players"] or not set(state["players"]) <= {"Alpha", "Beta"}
                                  or state["volume_label"] != state["player"]):
