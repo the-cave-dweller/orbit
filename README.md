@@ -1,0 +1,91 @@
+<p align="center"><img src="orbit/orbit.svg" width="88" alt="Orbit icon"></p>
+
+# Orbit
+
+**English** · [Español](README.es.md)
+
+**Orbit is a KDE Connect client for Linux phones and desktops.** Turn your phone into a remote for a living room PC, send a file from your laptop, or type on a paired device. Orbit uses your existing KDE Connect pairings.
+
+Choose **Qt 6 Quick** for Plasma and Plasma Mobile or **GTK 4 with libadwaita** for GNOME and Phosh. Both interfaces adapt to the window size. The current interface language is Spanish.
+
+| Qt Quick | GTK 4 and libadwaita |
+| --- | --- |
+| ![Orbit remote in Qt Quick](docs/qt-mando-860.png) | ![Orbit remote in libadwaita](docs/gtk-mando-860.png) |
+
+## What you can do
+
+- **Pair devices.** Discover nearby devices, compare pairing codes and check the battery level when the other device reports it.
+- **Share.** Send a file, link, text or the current clipboard. Ping another device or ask a paired phone to ring.
+- **Use the remote.** Navigate with the directional pad, hold an arrow to repeat, slide to move the pointer and use the right edge of the touchpad to scroll.
+- **Type and control playback.** Send text to a focused field, use select all, copy and paste, switch players, skip tracks and adjust volume. If the receiving device exposes only a media session, Orbit controls that player's volume.
+
+<p align="center">
+  <img src="docs/qt-equipo-360.png" width="23%" alt="Devices on a narrow Qt window">
+  <img src="docs/qt-mando-360.png" width="23%" alt="Qt remote on a phone-sized screen">
+  <img src="docs/gtk-equipo-360.png" width="23%" alt="Devices on a narrow GTK window">
+  <img src="docs/gtk-mando-360.png" width="23%" alt="GTK remote on a phone-sized screen">
+</p>
+
+Screenshots show the local demo with sample devices.
+
+## Run from source
+
+Orbit uses the **KDE Connect desktop service** over session D-Bus for discovery, pairing and transport. Install `kdeconnect`, Python 3.10 or later, PyGObject with Gio and at least one of the following interfaces.
+
+| Interface | Requirements |
+| --- | --- |
+| Qt | PySide6 6.8 or later, QtSvg, QtQuick, Controls, Dialogs, Layouts, Templates, Window and QtQml.WorkerScript |
+| GTK | GTK 4.12 or later, libadwaita 1.5 or later and the corresponding introspection packages |
+
+On Arch Linux and CachyOS you can install the dependencies for both interfaces with this command.
+
+```sh
+sudo pacman -S --needed git kdeconnect python-gobject libadwaita gtk4 pyside6 qt6-declarative qt6-svg adwaita-icon-theme
+```
+
+On Debian 13, see the [package dependencies](packaging/control). Once your dependencies are installed, start Orbit from the project directory.
+
+```sh
+git clone https://github.com/the-cave-dweller/orbit.git
+cd orbit
+./iniciar
+```
+
+The launcher prefers Qt on Plasma and GTK elsewhere. Use `./iniciar --qt` or `./iniciar --gtk` to choose. Try `./iniciar --demo --mando` to explore the remote without connecting to a device. Run `./iniciar --status` to inspect the local service and available devices.
+
+## Connect a device
+
+1. Open KDE Connect on the other device and put both devices on the same local network. On Android you can use the standard [KDE Connect app](https://kdeconnect.kde.org/).
+2. Open **Equipo**, refresh the list, select a device and choose **Vincular equipo**. Compare the codes shown on both screens before accepting.
+3. Open **Mando** to control the selected device. Orbit enables controls according to the plugins that KDE Connect reports.
+
+The **Auto** profile treats phones, tablets and TVs as Android receivers. For a Linux phone or a PC running Plasma Bigscreen, select **Linux** under **Navegación**. Orbit remembers this choice per device. With the Android profile, Home opens the launcher, Back goes back and Recientes opens recent apps.
+
+Remote input requires permission on the receiving device. Wayland may display a desktop portal prompt. On Android, mouse and keyboard input may require the KDE Connect accessibility service or its keyboard. The remote sends input while the screen stays on the other device. See the [Android guide and APK analysis](docs/Android.md) in Spanish.
+
+## Install or package
+
+Run `./instalar.sh` to install Orbit for your user under `~/.local`. Find Orbit in your application menu or run `orbit-link --mando`.
+
+| Platform | Build locally | Install from the project directory |
+| --- | --- | --- |
+| Arch Linux / CachyOS | `./packaging/build.sh arch` | `sudo pacman -U ./dist/orbit-link-0.1.0-1-any.pkg.tar.zst` |
+| Debian 13 | `./packaging/build.sh deb` | `sudo apt install ./dist/orbit-link_0.1.0-1_all.deb` |
+
+Use `makepkg` on Arch or `dpkg-deb` on Debian. Both packages include both interfaces.
+
+## Tests
+
+```sh
+python3 -B -m unittest discover -s tests
+python3 -B tests/qt_smoke.py
+xvfb-run -a python3 -B tests/gtk_smoke.py
+```
+
+The interface tests use the local demo. The integration tests use KDE Connect's loopback provider, a virtual display and an isolated session bus. They cover typing, pointer motion, file transfer, media controls, system volume and unpairing. Physical Android devices and Debian ARM64 still need testing. See [test instructions and results](docs/Pruebas.md) in Spanish.
+
+## Credits and license
+
+Orbit is an independent client. [BesselDSP](https://github.com/the-cave-dweller/bessel-dsp) inspired the shared backend and two native interfaces. The device and sharing workflows draw on [KDE Connect for Android](https://github.com/KDE/kdeconnect-android). [KDE TV Remote](https://github.com/Isksks/KDE-tv-remote) inspired the remote layout and touch controls. [KDE Connect for Linux](https://github.com/KDE/kdeconnect-kde) provides the desktop service.
+
+Orbit is free software under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`).

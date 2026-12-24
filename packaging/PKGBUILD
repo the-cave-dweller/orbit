@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Build inside a copy of the source tree with packaging/build.sh
+pkgname=orbit-link
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Orbit — control remoto y dispositivos con KDE Connect, Qt y libadwaita'
+url='https://github.com/the-cave-dweller/orbit'
+arch=('any')
+license=('GPL-3.0-only')
+depends=('python' 'kdeconnect' 'python-gobject' 'libadwaita' 'gtk4' 'pyside6' 'qt6-declarative' 'qt6-svg' 'adwaita-icon-theme')
+options=('!debug' '!strip')
+package() {
+    cd "$startdir"
+    DESTDIR="$pkgdir" PREFIX=/usr ./instalar.sh
+}

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-only
+[Desktop Entry]
+Version=1.5
+Type=Application
+Name=Orbit
+GenericName=Control remoto y dispositivos
+Comment=Vincula tus equipos y controla el que elijas con KDE Connect
+Exec=orbit-link
+TryExec=orbit-link
+Icon=io.github.the_cave_dweller.Orbit
+Terminal=false
+StartupNotify=true
+Categories=Network;RemoteAccess;
+Keywords=KDE Connect;control remoto;mando;teléfono;compartir;
+Actions=Remote;Qt;Gtk;
+
+[Desktop Action Remote]
+Name=Abrir mando
+Exec=orbit-link --mando
+
+[Desktop Action Qt]
+Name=Abrir con Qt
+Exec=orbit-link --qt
+
+[Desktop Action Gtk]
+Name=Abrir con libadwaita
+Exec=orbit-link --gtk

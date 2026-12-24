@@ -1,0 +1,89 @@
+<p align="center"><img src="orbit/orbit.svg" width="84" alt=""></p>
+
+# Orbit
+
+[English](README.md) · **Español**
+
+**Orbit es un cliente de KDE Connect para teléfonos y escritorios Linux.** Convierte tu teléfono en un mando para el equipo de la sala o usa tu computadora para enviar archivos, escribir en otro dispositivo y controlar la reproducción.
+
+Elige entre dos interfaces táctiles en español. Qt 6 Quick se integra con Plasma y Plasma Mobile. GTK 4 con libadwaita se adapta a GNOME y Phosh.
+
+El servicio de KDE Connect se ocupa de encontrar dispositivos, vincularlos y transportar los datos. Orbit usa su interfaz D-Bus de sesión y conserva los vínculos existentes. Necesitas el paquete `kdeconnect` en el equipo que ejecuta Orbit. En Android funciona con la aplicación habitual de KDE Connect.
+
+| Qt Quick | GTK 4 y libadwaita |
+| --- | --- |
+| ![Mando Qt](docs/qt-mando-860.png) | ![Mando libadwaita](docs/gtk-mando-860.png) |
+| ![Equipo Qt](docs/qt-equipo-860.png) | ![Equipo libadwaita](docs/gtk-equipo-860.png) |
+
+Estas capturas usan el modo de prueba y datos ficticios.
+
+## Empezar
+
+Una vez instaladas las [dependencias](#instalación-opcional), puedes ejecutar Orbit desde las fuentes.
+
+```sh
+git clone https://github.com/the-cave-dweller/orbit.git
+cd orbit
+./iniciar
+```
+
+Si descargaste el ZIP de GitHub, abre la carpeta descomprimida y ejecuta `./iniciar`. Si tu gestor de archivos omitió el permiso de ejecución, usa `sh iniciar`. En Plasma se elige Qt. En GNOME y Phosh se prefiere libadwaita. Puedes elegir con `./iniciar --qt` o `./iniciar --gtk`.
+
+1. Abre KDE Connect en el otro equipo. Pon ambos en la misma red local.
+2. En **Equipo**, pulsa buscar y elige el dispositivo. Si ya está vinculado, podrás usar sus funciones disponibles. Si es nuevo, pulsa **Vincular equipo** y compara el código de ambas pantallas antes de aceptar.
+3. Para comprobar la conexión, envía un ping. Para compartir, selecciona un archivo o escribe un enlace o texto. **Enviar portapapeles** pide al servicio que comparta el contenido actual. La sincronización automática sigue los ajustes del servicio.
+4. Abre **Mando**. Desliza un dedo en el panel para mover el puntero, toca para hacer clic y utiliza la franja derecha para desplazarte. Mantén pulsadas las flechas para repetir. El texto se escribe en el campo activo del otro equipo. Los atajos Ctrl+A, Ctrl+C y Ctrl+V actúan allí.
+5. Para controlar la música, abre una sesión multimedia en el destino. Elige el reproductor en la tarjeta de sonido cuando haya varios. Orbit prefiere el volumen de la salida de sistema anunciada como predeterminada. Si el destino solo ofrece volumen de reproducción, controla esa sesión. El silencio requiere una salida del sistema.
+
+### Ajustar el mando
+
+**Auto** toma como referencia el tipo que declara el destino. Usa el perfil Android para teléfonos, tabletas y televisores. En los demás equipos envía teclas de escritorio. Si el destino es un teléfono con Linux o un televisor con Plasma Bigscreen, selecciona **Linux** en Navegación. El perfil se recuerda por equipo en `$XDG_CONFIG_HOME/orbit/profiles.json` o `~/.config/orbit/profiles.json`. Seleccionar Auto borra esa preferencia.
+
+| Control | Linux | Android |
+| --- | --- | --- |
+| Volver | Escape | Atrás |
+| Inicio | Tecla Inicio | Pantalla de inicio |
+| Doble clic o Recientes | Doble clic | Aplicaciones recientes |
+| Teclado físico del equipo que ejecuta Orbit | En Qt, las flechas, Intro, Escape y Espacio actúan en Mando fuera de editores y selectores. En GTK, pulsa primero el icono de teclado en Navegación. | Mismo comportamiento del emisor. El receptor necesita tener permiso y foco. |
+
+Los botones se habilitan según los complementos que KDE Connect tenga cargados. Android puede anunciar el complemento aunque falte autorizar Accesibilidad o seleccionar el método de entrada. Prueba Tab o toca primero un campo. En Wayland puede aparecer una petición del portal de escritorio. Revisa los permisos en [la guía de Android y el análisis de los dos APK](docs/Android.md). El mando envía acciones a un dispositivo vinculado. La pantalla permanece en el equipo de destino.
+
+Si no aparece el otro equipo, abre KDE Connect en ambos, comprueba que la red permita tráfico entre clientes y pulsa buscar. `./iniciar --status` muestra la respuesta del servicio y los complementos disponibles. Si usas únicamente GSConnect, Orbit necesita también la interfaz del servicio de KDE Connect. Evita ejecutar dos servicios de conexión a la vez.
+
+### Accesos directos
+
+```sh
+./iniciar --qt --mando
+./iniciar --gtk --mando
+./iniciar --demo --mando
+./iniciar --perfil linux
+./iniciar --status
+```
+
+En modo de prueba Orbit simula tres equipos. No abre el canal de KDE Connect ni envía nada. En el modo normal, la confirmación de envío indica que el servicio local recibió la orden. KDE Connect se encarga de las notificaciones de transferencia.
+
+## Instalación opcional
+
+Genera el paquete local con `./packaging/build.sh arch` o `./packaging/build.sh deb`. Encontrarás el resultado en `dist/`. Los paquetes incluyen las dos interfaces. En el menú de aplicaciones busca **Orbit**. El comando instalado es `orbit-link`, con las mismas opciones que `./iniciar`. El menú contextual permite abrir el mando o elegir una interfaz.
+
+| Sistema | Instalar el paquete local desde su carpeta |
+| --- | --- |
+| CachyOS o Arch Linux | `sudo pacman -U ./orbit-link-0.1.0-1-any.pkg.tar.zst` |
+| Debian 13, incluidas ARM64 y AMD64 | `sudo apt install ./orbit-link_0.1.0-1_all.deb` |
+
+Para usar la carpeta de fuentes basta con Python 3.10 o posterior, PyGObject con Gio, KDE Connect y una de las dos interfaces. Para Qt se requiere PySide6 6.8 o posterior, QtSvg, QtQuick, Controls, Dialogs, Templates, Window, Layouts y QtQml.WorkerScript. Para GTK se requiere GTK 4.12 o posterior, libadwaita 1.5 o posterior y sus módulos de introspección. En Arch y CachyOS puedes obtener todas las dependencias con `sudo pacman -S --needed kdeconnect python-gobject libadwaita gtk4 pyside6 qt6-declarative qt6-svg adwaita-icon-theme`. Consulta [el control de Debian](packaging/control) para la lista de paquetes en Debian 13.
+
+Si usas las fuentes con las dependencias ya instaladas, `./instalar.sh` instala una copia para tu usuario bajo `~/.local`. No es necesario hacerlo si utilizas el paquete del sistema. La instalación deja intacta la configuración de KDE Connect.
+
+## Desarrollo
+
+El modelo de [BesselDSP](https://github.com/the-cave-dweller/bessel-dsp) inspira la separación entre lógica común y dos interfaces nativas. La navegación por dispositivo y las acciones de compartir toman como referencia KDE Connect Android. La cruceta, el panel táctil, la repetición y los atajos se inspiran en [KDE TV Remote](https://github.com/Isksks/KDE-tv-remote).
+
+- `orbit/backend.py` usa [KDE Connect para Linux](https://github.com/KDE/kdeconnect-kde/tree/v26.12.0) por D-Bus. Los controles solo están disponibles si se detectan los complementos. El servicio conserva la identidad y la vinculación.
+- `orbit/client.py` procesa las llamadas fuera del hilo gráfico, escucha señales, combina movimientos pendientes y asocia cada acción al destino que vio el usuario. Descarta entradas antiguas.
+- `orbit/protocol.py` traduce los controles. Solo el selector de archivo genera rutas locales de transferencia. Un texto escrito con el esquema file se comparte como texto.
+- `orbit/Orbit.qml` y `orbit/qt.py` forman la interfaz Qt Quick. `orbit/gtk.py` y `orbit/gtk.css` forman la interfaz libadwaita.
+- `packaging/build.sh deb` y `packaging/build.sh arch` producen los paquetes en `dist`. Se requieren dpkg-deb o makepkg con las dependencias correspondientes.
+- [Pruebas, resultados y limitaciones](docs/Pruebas.md). Las pruebas de recepción se ejecutan en una sesión temporal aislada. No se validó el control de un teléfono físico.
+
+Orbit es un cliente independiente compatible con KDE Connect. Su código se distribuye bajo [GPL-3.0-only](LICENSE). El paquete no incorpora los APK, el código de BesselDSP ni el servicio de KDE Connect.

@@ -1,0 +1,12 @@
+Package: orbit-link
+Version: 0.1.0-1
+Architecture: all
+Section: net
+Priority: optional
+Maintainer: the-cave-dweller <53988947+the-cave-dweller@users.noreply.github.com>
+Homepage: https://github.com/the-cave-dweller/orbit
+Depends: python3 (>= 3.10), python3-gi, kdeconnect (>= 24.12), gir1.2-adw-1 (>= 1.5), gir1.2-gtk-4.0 (>= 4.12), adwaita-icon-theme, librsvg2-common, python3-pyside6.qtcore (>= 6.8), python3-pyside6.qtgui, python3-pyside6.qtquick, python3-pyside6.qtqml, python3-pyside6.qtsvg, qml6-module-qtqml, qml6-module-qtqml-models, qml6-module-qtqml-workerscript, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs, qml6-module-qtquick-templates, qml6-module-qtquick-layouts, qml6-module-qtquick-window
+Recommends: qt6-svg-plugins, qt6-wayland
+Description: Orbit - remote control and device sharing for Linux
+ Native Qt Quick and GTK 4/libadwaita clients using KDE Connect over D-Bus.
+ Supports pairing, file sharing, media controls, a touchpad and keyboard.

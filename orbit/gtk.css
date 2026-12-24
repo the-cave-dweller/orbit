@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+.lx-control { min-height: 32px; min-width: 30px; padding: 4px 10px; border-radius: 12px; }
+.lx-card { border-radius: 20px; padding: 16px; }
+.lx-device > button { padding: 9px 15px; border-radius: 15px; }
+.lx-device > button > box { border-spacing: 10px; }
+.lx-tabs { background: alpha(currentColor, .065); border-radius: 16px; padding: 4px; }
+.lx-tabs button { background: transparent; box-shadow: none; padding: 5px 14px; border-radius: 12px; min-height: 30px; }
+.lx-tabs button:hover { background: alpha(currentColor, .06); }
+.lx-tabs button:checked, .lx-primary, .lx-hotkey:checked { background: #493ada; color: white; }
+.lx-dark .lx-tabs button:checked, .lx-dark .lx-primary, .lx-dark .lx-hotkey:checked { background: #b2aaff; color: #18143f; }
+.lx-primary:hover { filter: brightness(1.08); }
+.lx-primary:active { filter: brightness(.93); }
+.lx-accent, .lx-hero { color: #493ada; }
+.lx-dark .lx-accent, .lx-dark .lx-hero { color: #b2aaff; }
+.lx-hero { background: alpha(currentColor, .1); border-radius: 100px; padding: 18px; }
+.lx-connection { padding: 25px 16px; }
+.lx-hotkey { min-height: 28px; padding: 2px 10px; border-radius: 18px; }
+.lx-note { background: alpha(currentColor,.06); padding: 10px 14px; border-radius: 12px; }
+.lx-ring { border-radius: 100%; padding: 5px; background: alpha(#493ada,.09); box-shadow: inset 0 0 0 1px alpha(#493ada,.11); }
+.lx-dark .lx-ring { background: alpha(#b2aaff,.11); }
+.lx-arrow, .lx-ok { min-height: 44px; min-width: 44px; border-radius: 100%; padding: 3px; }
+.lx-ok { font-weight: 800; box-shadow: 0 2px 4px alpha(black,.13); }
+.lx-pad { border-radius: 14px; background-color: #ecebfc; color: #36299c;
+  background-image: radial-gradient(circle, alpha(currentColor,.14) 1px, transparent 1.3px);
+  background-size: 14px 14px; box-shadow: inset 0 0 0 1px alpha(currentColor,.11); }
+.lx-dark .lx-pad { background-color: #282357; color: #cec8ff; }
+.lx-card .dim-label { opacity: .75; }
+.lx-control.lx-tight { min-width: 28px; padding-left: 5px; padding-right: 5px; }
+.lx-rail { margin: 4px; border-radius: 11px; background-color: alpha(currentColor, .09); }
+.lx-rail:hover { background-color: alpha(currentColor, .14); }
+.lx-profile > button { border-radius: 18px; padding: 2px 10px; min-height: 28px; }

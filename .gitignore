@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build output and local packages
+build/
+dist/
+*.egg-info/
+*.pkg.tar.*
+*.deb
+*.rpm
+*.apk
+*.aab
+
+# Local configuration, editors and logs
+.env
+.env.*
+*.log
+*.swp
+*~
+.idea/
+.vscode/
+.DS_Store
